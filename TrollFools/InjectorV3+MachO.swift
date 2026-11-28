@@ -157,6 +157,45 @@ extension InjectorV3 {
         return nil
     }
 
+    /// Unencrypted cstring and symbol-table bytes. Empty when the file is encrypted or unreadable.
+    func codeSearchBlobs(of url: URL) -> [Data] {
+        if (try? isProtectedMachO(url)) != false {
+            return []
+        }
+        guard let loaded = try? MachOKit.loadFromFile(url: url) else {
+            return []
+        }
+
+        var blobs: [Data] = []
+        func collect(_ file: MachOFile) {
+            if let data = file.cStrings?.data, !data.isEmpty {
+                blobs.append(data)
+            }
+            if let data = file.symbolStrings?.data, !data.isEmpty {
+                blobs.append(data)
+            }
+        }
+
+        switch loaded {
+        case let .machO(file):
+            collect(file)
+        case let .fat(fat):
+            for file in (try? fat.machOFiles()) ?? [] {
+                collect(file)
+            }
+        }
+
+        // A Mach-O with neither table is unusual. Read the whole file only while it
+        // is small enough that a mapped search cannot pull a game binary into memory.
+        if blobs.isEmpty {
+            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            if size > 0, size <= 2_000_000, let data = try? Data(contentsOf: url, options: .mappedIfSafe), !data.isEmpty {
+                return [data]
+            }
+        }
+        return blobs
+    }
+
     fileprivate func resolveLoadCommand(_ name: String) -> URL? {
         guard (name.hasPrefix("@rpath/") && !name.hasPrefix("@rpath/libswift")) || name.hasPrefix("@executable_path/") else {
             return nil

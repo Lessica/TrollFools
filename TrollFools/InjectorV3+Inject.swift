@@ -67,28 +67,40 @@ extension InjectorV3 {
 
         try assetURLs.forEach {
             try standardizeLoadCommandDylibToSubstrate($0)
-            try applyCoreTrustBypass($0)
+            // A plug-in that does not link CydiaSubstrate never reaches install_name_tool,
+            // so the later ct_bypass would skip ldid. ct_bypass does not add the missing
+            // __LINKEDIT tail page hash, and mapping that plug-in SIGKILLs the app
+            // (CODESIGNING: Invalid Page). Resign the plug-in itself here. Do not do this
+            // for an encrypted host: that signature is what ct_bypass has to keep.
+            try applyCoreTrustBypass($0, normalizeSignature: true)
         }
 
         let substrateFwkURL = try prepareSubstrate()
-        guard let targetMachO = try locateAvailableMachO() else {
+        let targetMachOs = try locateInjectionHosts()
+        guard !targetMachOs.isEmpty else {
             DDLogError("All Mach-Os are protected", ddlog: logger)
 
             throw Error.generic(NSLocalizedString("No eligible framework found.\n\nIt is usually not a bug with TrollFools itself, but rather with the target app. You may re-install that from App Store. You can’t use TrollFools with apps installed via “Asspp” or tweaks like “NoAppThinning”.", comment: ""))
         }
 
-        DDLogInfo("Best matched Mach-O is \(targetMachO.path)", ddlog: logger)
+        DDLogInfo("Injection hosts \(targetMachOs.map(\.path))", ddlog: logger)
 
         let resourceURLs: [URL] = [substrateFwkURL] + assetURLs
-        try makeAlternate(targetMachO)
+        for host in targetMachOs {
+            try makeAlternate(host)
+        }
         do {
             try copyfiles(resourceURLs)
-            for assetURL in assetURLs {
-                try insertLoadCommandOfAsset(assetURL, to: targetMachO)
+            for host in targetMachOs {
+                for assetURL in assetURLs {
+                    try insertLoadCommandOfAsset(assetURL, to: host)
+                }
+                try applyCoreTrustBypass(host)
             }
-            try applyCoreTrustBypass(targetMachO)
         } catch {
-            try? restoreAlternate(targetMachO)
+            for host in targetMachOs {
+                try? restoreAlternate(host)
+            }
             try? batchRemove(resourceURLs)
             throw error
         }
@@ -96,7 +108,7 @@ extension InjectorV3 {
 
     // MARK: - Core Trust
 
-    fileprivate func applyCoreTrustBypass(_ target: URL) throws {
+    fileprivate func applyCoreTrustBypass(_ target: URL, normalizeSignature: Bool = false) throws {
         let isFramework = checkIsBundle(target)
 
         let machO: URL
@@ -106,6 +118,9 @@ extension InjectorV3 {
             machO = target
         }
 
+        if normalizeSignature {
+            try cmdPseudoSign(machO, force: true)
+        }
         try cmdCoreTrustBypass(machO, teamID: teamID)
         try cmdChangeOwnerToInstalld(target, recursively: isFramework)
     }
@@ -205,12 +220,18 @@ extension InjectorV3 {
 
     // MARK: - Path Finder
 
-    fileprivate func locateAvailableMachO() throws -> URL? {
+    /// One host for a normal static-link hit. When Frameworks/ fallback is on, every
+    /// decrypted framework reachable by name from the main executable is a host.
+    /// A mention that exists only inside an unreferenced framework does not count:
+    /// that file is never loaded, so neither is anything only it names. dyld maps the
+    /// plug-in once. If the main executable yields no names, the scan is inconclusive
+    /// and the single first candidate is kept.
+    fileprivate func locateInjectionHosts() throws -> [URL] {
         let allMachOs = try frameworkMachOsInBundle(bundleURL)
 
         DDLogInfo("Mach-O scan: \(allMachOs.count) candidates in \(bundleURL.lastPathComponent)", ddlog: logger)
 
-        var selectedMachO: URL?
+        var available: [URL] = []
         var encryptedCount = 0
         var unreadableCount = 0
         for (index, machO) in allMachOs.enumerated() {
@@ -224,9 +245,7 @@ extension InjectorV3 {
                     DDLogInfo("  [\(index + 1)/\(allMachOs.count)] ENCRYPTED \(machO.lastPathComponent) (\(sizeStr))", ddlog: logger)
                 } else {
                     DDLogInfo("  [\(index + 1)/\(allMachOs.count)] AVAILABLE \(machO.lastPathComponent) (\(sizeStr))", ddlog: logger)
-                    if selectedMachO == nil {
-                        selectedMachO = machO
-                    }
+                    available.append(machO)
                 }
             } catch {
                 unreadableCount += 1
@@ -234,16 +253,158 @@ extension InjectorV3 {
             }
         }
 
-        if let selected = selectedMachO {
-            DDLogInfo("Selected Mach-O: \(selected.lastPathComponent)", ddlog: logger)
-        } else {
+        let selected = preferredHosts(among: available)
+        if selected.isEmpty {
             DDLogError(
                 "No available Mach-O found: \(encryptedCount) encrypted, \(unreadableCount) unreadable, \(allMachOs.count - encryptedCount - unreadableCount) unavailable",
                 ddlog: logger
             )
+        } else {
+            DDLogInfo("Selected Mach-Os: \(selected.map(\.lastPathComponent))", ddlog: logger)
+        }
+        return selected
+    }
+
+    fileprivate func preferredHosts(among available: [URL]) -> [URL] {
+        guard let first = available.first else {
+            return []
+        }
+        guard didUseMachOEnumerationFallback else {
+            return [first]
         }
 
-        return selectedMachO
+        let executablePath = (try? locateExecutableInBundle(bundleURL))?.standardizedFileURL.path
+        let frameworks = available.filter { $0.standardizedFileURL.path != executablePath }
+        guard frameworks.count > 1 else {
+            return [first]
+        }
+
+        switch referencedFrameworks(among: frameworks) {
+        case .inconclusive:
+            DDLogWarn("Fallback reference scan was inconclusive; using a single host", ddlog: logger)
+            return [first]
+        case let .referenced(urls):
+            guard !urls.isEmpty else {
+                DDLogWarn(
+                    "Fallback found no referenced framework; using a single host \(first.lastPathComponent)",
+                    ddlog: logger
+                )
+                return [first]
+            }
+            let idleCount = frameworks.count - urls.count
+            var hosts = urls
+            if preferMainExecutable, let executablePath,
+               let main = available.first(where: { $0.standardizedFileURL.path == executablePath })
+            {
+                hosts.insert(main, at: 0)
+            }
+            DDLogWarn(
+                "Fallback hosts \(hosts.map(\.lastPathComponent)); skipped \(idleCount) unreferenced frameworks",
+                ddlog: logger
+            )
+            return hosts
+        }
+    }
+
+    fileprivate enum FrameworkReferenceScan {
+        case inconclusive
+        case referenced([URL])
+    }
+
+    /// Reachable means the main executable names it, or a framework already reached does.
+    /// The file's own install name does not count. No readable strings in the main
+    /// executable means the scan cannot tell live files from idle ones.
+    fileprivate func referencedFrameworks(among candidates: [URL]) -> FrameworkReferenceScan {
+        var needles: [(path: String, needle: Data)] = []
+        for url in candidates {
+            guard let name = fallbackReferenceNeedle(for: url),
+                  name.utf8.count >= Self.minimumReferenceNeedleUTF8Count
+            else {
+                continue
+            }
+            needles.append((url.standardizedFileURL.path, Data(name.utf8)))
+        }
+        guard !needles.isEmpty else {
+            return .inconclusive
+        }
+        guard let anchor = try? locateExecutableInBundle(bundleURL) else {
+            return .inconclusive
+        }
+
+        let anchorPath = anchor.standardizedFileURL.path
+        let anchorBlobs = codeSearchBlobs(of: anchor)
+        guard !anchorBlobs.isEmpty else {
+            return .inconclusive
+        }
+
+        var blobsByPath = [anchorPath: anchorBlobs]
+        for url in candidates {
+            let path = url.standardizedFileURL.path
+            guard path != anchorPath else {
+                continue
+            }
+            let blobs = codeSearchBlobs(of: url)
+            if !blobs.isEmpty {
+                blobsByPath[path] = blobs
+            }
+        }
+
+        var live = Set<String>()
+        var frontier = [anchorPath]
+        while let path = frontier.popLast() {
+            guard let blobs = blobsByPath[path] else {
+                continue
+            }
+            for item in needles where item.path != path && !live.contains(item.path) {
+                if blobs.contains(where: { dataContainsReference($0, needle: item.needle) }) {
+                    live.insert(item.path)
+                    frontier.append(item.path)
+                }
+            }
+        }
+
+        let referenced = candidates.filter { live.contains($0.standardizedFileURL.path) }
+        return .referenced(referenced)
+    }
+
+    fileprivate func fallbackReferenceNeedle(for machO: URL) -> String? {
+        let ext = machO.pathExtension.lowercased()
+        if ext == "dylib" {
+            return machO.lastPathComponent
+        }
+        let parent = machO.deletingLastPathComponent().lastPathComponent
+        if parent.lowercased().hasSuffix(".framework") {
+            return parent
+        }
+        return nil
+    }
+
+    /// `Foo.framework` matches `@rpath/Foo.framework/Foo` and a trailing NUL.
+    /// It does not match `MyFoo.framework` or `Foo.framework.dSYM`.
+    fileprivate func dataContainsReference(_ data: Data, needle: Data) -> Bool {
+        guard !needle.isEmpty, data.count >= needle.count else {
+            return false
+        }
+        var search = data.startIndex
+        while let range = data.range(of: needle, in: search ..< data.endIndex) {
+            let startsToken = range.lowerBound == data.startIndex
+                || !isReferenceNameByte(data[data.index(before: range.lowerBound)])
+            let endsToken = range.upperBound == data.endIndex
+                || !isReferenceNameByte(data[range.upperBound])
+            if startsToken && endsToken {
+                return true
+            }
+            search = range.upperBound
+        }
+        return false
+    }
+
+    fileprivate func isReferenceNameByte(_ byte: UInt8) -> Bool {
+        (byte >= 0x41 && byte <= 0x5A)
+            || (byte >= 0x61 && byte <= 0x7A)
+            || (byte >= 0x30 && byte <= 0x39)
+            || byte == 0x5F
+            || byte == 0x2E
     }
 
     fileprivate static func findResource(_ name: String, fileExtension: String) -> URL {
