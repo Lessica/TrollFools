@@ -239,6 +239,8 @@ struct AppListView: View {
         List {
             topSection
 
+            favoritesSection
+
             if #available(iOS 15, *) {
                 if appList.activeScope == .all && shouldShowAdvertisement {
                     advertisementSection
@@ -252,7 +254,8 @@ struct AppListView: View {
             appList.activeScope,
             appList.filter,
             appList.unsupportedCount,
-            shouldShowAdvertisement
+            shouldShowAdvertisement,
+            appList.favoriteBids
         ))
         .listStyle(.insetGrouped)
         .navigationTitle(appList.isSelectorMode ?
@@ -351,6 +354,35 @@ struct AppListView: View {
         } label: {
             Text(String(format: NSLocalizedString("New version %@ available!", comment: ""), latestVersionString ?? "(null)"))
                 .font(.footnote)
+        }
+    }
+
+    @ViewBuilder
+    var favoritesSection: some View {
+        if !appList.favoriteApps.isEmpty {
+            Section {
+                ForEach(appList.favoriteApps, id: \.bid) { app in
+                    NavigationLink {
+                        if appList.isSelectorMode, let selectorURL = appList.selectorURL {
+                            InjectView(app, urlList: [selectorURL])
+                        } else {
+                            OptionView(app)
+                        }
+                    } label: {
+                        if #available(iOS 16, *) {
+                            AppListCell(app: app)
+                        } else {
+                            AppListCell(app: app)
+                                .padding(.vertical, 4)
+                        }
+                    }
+                    .id("FavoriteApp-\(app.bid)")
+                }
+            } header: {
+                paddedHeaderFooterText(NSLocalizedString("Favorites", comment: ""))
+                    .textCase(.none)
+            }
+            .id("AppSection-Favorites")
         }
     }
 

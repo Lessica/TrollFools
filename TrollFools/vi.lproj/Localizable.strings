@@ -315,3 +315,12 @@
 
 /* No comment provided by engineer. */
 "You’ve selected at least one Debian Package “%@”. We’re here to remind you that it will not work as it was in a jailbroken environment. Please make sure you know what you’re doing." = "Bạn đã chọn ít nhất một Gói Debian “%@”. Chúng tôi xin nhắc bạn rằng gói này sẽ không hoạt động như khi sử dụng trong môi trường đã bẻ khóa. Vui lòng đảm bảo bạn biết rõ mình đang làm gì.";
+
+/* No comment provided by engineer. */
+"Add to Favorites" = "Thêm vào mục yêu thích";
+
+/* No comment provided by engineer. */
+"Favorites" = "Yêu thích";
+
+/* No comment provided by engineer. */
+"Remove from Favorites" = "Xóa khỏi mục yêu thích";

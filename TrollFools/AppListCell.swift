@@ -58,6 +58,14 @@ struct AppListCell: View {
                             .lineLimit(1)
                     }
 
+                    if appList.isFavorite(app.bid) {
+                        Image(systemName: "star.fill")
+                            .font(.subheadline)
+                            .foregroundColor(.yellow)
+                            .accessibilityLabel(NSLocalizedString("Favorites", comment: ""))
+                            .transition(.opacity)
+                    }
+
                     if app.isInjected || app.hasPersistedAssets {
                         Image(systemName: app.isInjected ? "bandage" : "exclamationmark.triangle")
                             .font(.subheadline)
@@ -68,7 +76,8 @@ struct AppListCell: View {
                 }
                 .animation(.easeOut, value: combines(
                     app.isInjected,
-                    app.hasPersistedAssets
+                    app.hasPersistedAssets,
+                    appList.isFavorite(app.bid)
                 ))
 
                 if #available(iOS 15, *) {
@@ -111,7 +120,7 @@ struct AppListCell: View {
             }
         }
         .contextMenu {
-            if !appList.isSelectorMode && !app.isAdvertisement {
+            if !app.isAdvertisement {
                 cellContextMenuWrapper
             }
         }
@@ -119,13 +128,37 @@ struct AppListCell: View {
     }
 
     @ViewBuilder
-    var cellContextMenu: some View {
+    var favoriteMenuButton: some View {
         Button {
-            launch()
+            appList.toggleFavorite(app.bid)
         } label: {
-            Label(NSLocalizedString("Launch", comment: ""), systemImage: "command")
+            if appList.isFavorite(app.bid) {
+                Label(NSLocalizedString("Remove from Favorites", comment: ""), systemImage: "star.slash")
+            } else {
+                Label(NSLocalizedString("Add to Favorites", comment: ""), systemImage: "star")
+            }
+        }
+    }
+
+    @ViewBuilder
+    var cellContextMenu: some View {
+        if !appList.isSelectorMode {
+            Button {
+                launch()
+            } label: {
+                Label(NSLocalizedString("Launch", comment: ""), systemImage: "command")
+            }
         }
 
+        favoriteMenuButton
+
+        if !appList.isSelectorMode {
+            normalContextMenuItems
+        }
+    }
+
+    @ViewBuilder
+    var normalContextMenuItems: some View {
         if AppListModel.hasTrollStore && app.isAllowedToAttachOrDetach {
             if app.isDetached {
                 Button {
@@ -184,11 +217,11 @@ struct AppListCell: View {
                 // iOS 15
                 Color.clear
                     .contextMenu {
-                        if !appList.isSelectorMode {
+                        if !app.isAdvertisement {
                             cellContextMenu
                         }
                     }
-                    .id(app.isDetached)
+                    .id(combines(app.isDetached, appList.isFavorite(app.bid)))
             }
         }
     }
