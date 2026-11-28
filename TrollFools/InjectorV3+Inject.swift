@@ -67,7 +67,12 @@ extension InjectorV3 {
 
         try assetURLs.forEach {
             try standardizeLoadCommandDylibToSubstrate($0)
-            try applyCoreTrustBypass($0)
+            // A plug-in that does not link CydiaSubstrate never reaches install_name_tool,
+            // so the later ct_bypass would skip ldid. ct_bypass does not add the missing
+            // __LINKEDIT tail page hash, and mapping that plug-in SIGKILLs the app
+            // (CODESIGNING: Invalid Page). Resign the plug-in itself here. Do not do this
+            // for an encrypted host: that signature is what ct_bypass has to keep.
+            try applyCoreTrustBypass($0, normalizeSignature: true)
         }
 
         let substrateFwkURL = try prepareSubstrate()
@@ -96,7 +101,7 @@ extension InjectorV3 {
 
     // MARK: - Core Trust
 
-    fileprivate func applyCoreTrustBypass(_ target: URL) throws {
+    fileprivate func applyCoreTrustBypass(_ target: URL, normalizeSignature: Bool = false) throws {
         let isFramework = checkIsBundle(target)
 
         let machO: URL
@@ -106,6 +111,9 @@ extension InjectorV3 {
             machO = target
         }
 
+        if normalizeSignature {
+            try cmdPseudoSign(machO, force: true)
+        }
         try cmdCoreTrustBypass(machO, teamID: teamID)
         try cmdChangeOwnerToInstalld(target, recursively: isFramework)
     }
