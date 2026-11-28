@@ -411,7 +411,7 @@ struct EjectListView: View {
             if plugIn.isEnabled {
                 try injector.eject(plugInURLsToProcess, shouldDesist: false)
             } else {
-                try injector.inject(plugInURLsToProcess, shouldPersist: false)
+                try injector.injectUsingStoredHosts(plugInURLsToProcess, shouldPersist: false)
             }
 
             ejectList.app.reload()
@@ -482,7 +482,7 @@ struct EjectListView: View {
                 }
 
                 do {
-                    try injector.inject(disabledPlugInURLs, shouldPersist: false)
+                    try injector.injectUsingStoredHosts(disabledPlugInURLs, shouldPersist: false)
                 } catch {
                     DispatchQueue.main.async {
                         DDLogError("\(error)", ddlog: InjectorV3.main.logger)

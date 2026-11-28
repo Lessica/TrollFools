@@ -18,6 +18,7 @@ struct InjectView: View {
 
     let app: App
     let urlList: [URL]
+    let hostPreferences: [String: InjectorV3.HostPreference]
 
     @State var injectResult: Result<SuccessPayload, Error>?
     @StateObject fileprivate var viewControllerHost = ViewControllerHost()
@@ -27,9 +28,14 @@ struct InjectView: View {
     @AppStorage var useFrameworkEnumerationFallback: Bool
     @AppStorage var injectStrategy: InjectorV3.Strategy
 
-    init(_ app: App, urlList: [URL]) {
+    init(
+        _ app: App,
+        urlList: [URL],
+        hostPreferences: [String: InjectorV3.HostPreference] = [:]
+    ) {
         self.app = app
         self.urlList = urlList
+        self.hostPreferences = hostPreferences
         _useWeakReference = AppStorage(wrappedValue: true, "UseWeakReference-\(app.bid)")
         _preferMainExecutable = AppStorage(wrappedValue: false, "PreferMainExecutable-\(app.bid)")
         _useFrameworkEnumerationFallback = AppStorage(wrappedValue: true, "UseFrameworkEnumerationFallback-\(app.bid)")
@@ -137,7 +143,7 @@ struct InjectView: View {
             injector.useFrameworkEnumerationFallback = useFrameworkEnumerationFallback
             injector.injectStrategy = injectStrategy
 
-            try injector.inject(urlList, shouldPersist: true)
+            try injector.inject(urlList, shouldPersist: true, hostPreferences: hostPreferences)
             return .success(SuccessPayload(
                 logFileURL: injector.latestLogFileURL,
                 didUseFallback: injector.didUseMachOEnumerationFallback

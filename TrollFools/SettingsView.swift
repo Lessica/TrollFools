@@ -16,18 +16,26 @@ struct SettingsView: View {
         _preferMainExecutable = AppStorage(wrappedValue: false, "PreferMainExecutable-\(app.bid)")
         _useFrameworkEnumerationFallback = AppStorage(wrappedValue: true, "UseFrameworkEnumerationFallback-\(app.bid)")
         _injectStrategy = AppStorage(wrappedValue: .lexicographic, "InjectStrategy-\(app.bid)")
+        _useAdvancedInjection = AppStorage(wrappedValue: false, InjectorV3.advancedInjectionStorageKey(for: app.bid))
     }
 
     @AppStorage var useWeakReference: Bool
     @AppStorage var preferMainExecutable: Bool
     @AppStorage var useFrameworkEnumerationFallback: Bool
     @AppStorage var injectStrategy: InjectorV3.Strategy
+    @AppStorage var useAdvancedInjection: Bool
 
     @StateObject var viewControllerHost = ViewControllerHost()
 
     var body: some View {
         NavigationView {
             Form {
+                Section {
+                    Toggle(NSLocalizedString("Advanced Injection", comment: ""), isOn: $useAdvancedInjection)
+                } footer: {
+                    paddedHeaderFooterText(NSLocalizedString("When enabled, plug-ins default to ProtobufLite. If ProtobufLite3 is present, they default to that instead. Plug-ins that do not need it stay on the main executable.", comment: ""))
+                }
+
                 Section {
                     Picker(NSLocalizedString("Injection Strategy", comment: ""), selection: $injectStrategy) {
                         ForEach(InjectorV3.Strategy.allCases, id: \.self) { strategy in

@@ -36,6 +36,15 @@ final class InjectorV3 {
     var preferMainExecutable: Bool = false
     var useFrameworkEnumerationFallback: Bool = true
     var injectStrategy: Strategy = .lexicographic
+
+    static func advancedInjectionStorageKey(for bid: String) -> String {
+        "AdvancedInjection-\(bid)"
+    }
+
+    static func advancedInjectionEnabled(for bid: String) -> Bool {
+        UserDefaults.standard.bool(forKey: advancedInjectionStorageKey(for: bid))
+    }
+
     var didUseMachOEnumerationFallback: Bool = false
 
     let logger: DDLog

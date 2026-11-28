@@ -18,14 +18,19 @@ extension InjectorV3 {
 
     // MARK: - Shared Methods
 
-    func preprocessAssets(_ assetURLs: [URL]) throws -> [URL] {
+    func preprocessAssets(
+        _ assetURLs: [URL],
+        hostPreferences: [String: HostPreference] = [:]
+    ) throws -> (urls: [URL], hostPreferences: [String: HostPreference]) {
         DDLogVerbose("Preprocess \(assetURLs.map { $0.path })", ddlog: logger)
 
         var preparedAssetURLs = [URL]()
         var urlsToMarkAsInjected = [URL]()
+        var resolvedPreferences = hostPreferences
 
         for assetURL in assetURLs {
             let lowerExt = assetURL.pathExtension.lowercased()
+            let inheritedPreference = hostPreferences[assetURL.lastPathComponent] ?? .standard
             if lowerExt == "zip" || lowerExt == "deb" {
                 let extractedURL = temporaryDirectoryURL
                     .appendingPathComponent("\(UUID().uuidString)_\(assetURL.lastPathComponent)")
@@ -38,28 +43,14 @@ extension InjectorV3 {
                     try extractDebianPackage(at: assetURL, to: extractedURL)
                 }
 
-                var extractedItems = [URL]()
-                if let enumerator = FileManager.default.enumerator(
-                    at: extractedURL,
-                    includingPropertiesForKeys: nil,
-                    options: [.skipsHiddenFiles, .skipsPackageDescendants]
-                ) {
-                    while let item = enumerator.nextObject() as? URL {
-                        let itemExt = item.pathExtension.lowercased()
-                        guard Self.allowedPathExtensions.contains(itemExt) else {
-                            continue
-                        }
-                        extractedItems.append(item)
-                        if itemExt == "bundle" || itemExt == "framework" {
-                            enumerator.skipDescendants()
-                            continue
-                        }
-                    }
-                }
+                let extractedItems = collectedPlugInURLs(in: extractedURL)
 
                 for extractedItem in extractedItems {
                     if checkIsBundle(extractedItem) {
                         urlsToMarkAsInjected.append(extractedItem)
+                    }
+                    if resolvedPreferences[extractedItem.lastPathComponent] == nil {
+                        resolvedPreferences[extractedItem.lastPathComponent] = inheritedPreference
                     }
                 }
 
@@ -74,6 +65,7 @@ extension InjectorV3 {
                     urlsToMarkAsInjected.append(copiedURL)
                 }
 
+                resolvedPreferences[copiedURL.lastPathComponent] = inheritedPreference
                 preparedAssetURLs.append(copiedURL)
                 continue
             }
@@ -86,7 +78,62 @@ extension InjectorV3 {
             throw Error.generic(NSLocalizedString("No valid plug-ins found.", comment: ""))
         }
 
-        return preparedAssetURLs
+        return (preparedAssetURLs, resolvedPreferences)
+    }
+
+    /// Expands deb and zip packages so each plug-in inside can choose its own host.
+    /// Plain dylib, framework, and bundle URLs are returned unchanged.
+    func expandPlugInPackages(_ assetURLs: [URL]) throws -> [URL] {
+        var prepared = [URL]()
+
+        for assetURL in assetURLs {
+            let lowerExt = assetURL.pathExtension.lowercased()
+            if lowerExt == "zip" || lowerExt == "deb" {
+                let extractedURL = temporaryDirectoryURL
+                    .appendingPathComponent("\(UUID().uuidString)_\(assetURL.lastPathComponent)")
+                    .appendingPathExtension("extracted")
+                try FileManager.default.createDirectory(at: extractedURL, withIntermediateDirectories: true)
+                if lowerExt == "zip" {
+                    try FileManager.default.unzipItem(at: assetURL, to: extractedURL)
+                } else {
+                    try extractDebianPackage(at: assetURL, to: extractedURL)
+                }
+                prepared.append(contentsOf: collectedPlugInURLs(in: extractedURL))
+            } else if Self.allowedPathExtensions.contains(lowerExt) {
+                prepared.append(assetURL)
+            }
+        }
+
+        prepared.removeAll {
+            Self.ignoredDylibAndFrameworkNames.contains($0.lastPathComponent.lowercased())
+        }
+        guard !prepared.isEmpty else {
+            throw Error.generic(NSLocalizedString("No valid plug-ins found.", comment: ""))
+        }
+        return prepared
+    }
+
+    func collectedPlugInURLs(in directory: URL) -> [URL] {
+        var extractedItems = [URL]()
+        guard let enumerator = FileManager.default.enumerator(
+            at: directory,
+            includingPropertiesForKeys: nil,
+            options: [.skipsHiddenFiles, .skipsPackageDescendants]
+        ) else {
+            return []
+        }
+
+        while let item = enumerator.nextObject() as? URL {
+            let itemExt = item.pathExtension.lowercased()
+            guard Self.allowedPathExtensions.contains(itemExt) else {
+                continue
+            }
+            extractedItems.append(item)
+            if itemExt == "bundle" || itemExt == "framework" {
+                enumerator.skipDescendants()
+            }
+        }
+        return extractedItems
     }
 }
 

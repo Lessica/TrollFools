@@ -315,3 +315,35 @@
 
 /* TODO */
 "You’ve selected at least one Debian Package “%@”. We’re here to remind you that it will not work as it was in a jailbroken environment. Please make sure you know what you’re doing." = "You’ve selected at least one Debian Package “%@”. We’re here to remind you that it will not work as it was in a jailbroken environment. Please make sure you know what you’re doing.";
+/* No comment provided by engineer. */
+"Advanced Injection" = "Iniezione avanzata";
+
+/* No comment provided by engineer. */
+"When enabled, plug-ins default to ProtobufLite. If ProtobufLite3 is present, they default to that instead. Plug-ins that do not need it stay on the main executable." = "Se attivo, i plug-in usano ProtobufLite per impostazione predefinita. Se c’è ProtobufLite3, usano quello. I plug-in che non ne hanno bisogno restano sull’eseguibile principale.";
+
+/* No comment provided by engineer. */
+"Preparing plug-ins…" = "Preparazione dei plug-in…";
+
+/* No comment provided by engineer. */
+"Defaults to ProtobufLite. If ProtobufLite3 is present, that is selected instead. Plug-ins that do not need it stay on the main executable." = "Predefinito: ProtobufLite. Se c’è ProtobufLite3, viene selezionato quello. I plug-in che non ne hanno bisogno restano sull’eseguibile principale.";
+
+/* No comment provided by engineer. */
+"Start Injection" = "Avvia iniezione";
+
+/* No comment provided by engineer. */
+"Inject Into" = "Inietta in";
+
+/* No comment provided by engineer. */
+"Default Strategy" = "Strategia predefinita";
+
+/* No comment provided by engineer. */
+"App Bundle" = "Bundle dell’app";
+
+/* No comment provided by engineer. */
+"Unable to locate ProtobufLite." = "Impossibile trovare ProtobufLite.";
+
+/* No comment provided by engineer. */
+"Unable to locate injection host: %@" = "Impossibile trovare l’host di iniezione: %@";
+
+/* No comment provided by engineer. */
+"The selected host “%@” is encrypted and cannot be used." = "L’host selezionato “%@” è crittografato e non può essere usato.";

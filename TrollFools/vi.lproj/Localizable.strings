@@ -315,3 +315,35 @@
 
 /* No comment provided by engineer. */
 "You’ve selected at least one Debian Package “%@”. We’re here to remind you that it will not work as it was in a jailbroken environment. Please make sure you know what you’re doing." = "Bạn đã chọn ít nhất một Gói Debian “%@”. Chúng tôi xin nhắc bạn rằng gói này sẽ không hoạt động như khi sử dụng trong môi trường đã bẻ khóa. Vui lòng đảm bảo bạn biết rõ mình đang làm gì.";
+/* No comment provided by engineer. */
+"Advanced Injection" = "Tiêm nâng cao";
+
+/* No comment provided by engineer. */
+"When enabled, plug-ins default to ProtobufLite. If ProtobufLite3 is present, they default to that instead. Plug-ins that do not need it stay on the main executable." = "Bật thì plug-in mặc định tiêm vào ProtobufLite. Có ProtobufLite3 thì tiêm vào đó. Plug-in không cần nâng cao vẫn tiêm vào tệp chính.";
+
+/* No comment provided by engineer. */
+"Preparing plug-ins…" = "Đang giải nén plug-in…";
+
+/* No comment provided by engineer. */
+"Defaults to ProtobufLite. If ProtobufLite3 is present, that is selected instead. Plug-ins that do not need it stay on the main executable." = "Mặc định là ProtobufLite. Có ProtobufLite3 thì chọn nó. Plug-in không cần nâng cao vẫn tiêm vào tệp chính.";
+
+/* No comment provided by engineer. */
+"Start Injection" = "Bắt đầu tiêm";
+
+/* No comment provided by engineer. */
+"Inject Into" = "Tiêm vào";
+
+/* No comment provided by engineer. */
+"Default Strategy" = "Chiến lược mặc định";
+
+/* No comment provided by engineer. */
+"App Bundle" = "Gói ứng dụng";
+
+/* No comment provided by engineer. */
+"Unable to locate ProtobufLite." = "Không tìm thấy ProtobufLite.";
+
+/* No comment provided by engineer. */
+"Unable to locate injection host: %@" = "Không tìm thấy host tiêm: %@";
+
+/* No comment provided by engineer. */
+"The selected host “%@” is encrypted and cannot be used." = "Host đã chọn “%@” bị mã hóa và không thể dùng.";

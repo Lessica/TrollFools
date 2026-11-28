@@ -315,3 +315,35 @@
 
 /* No comment provided by engineer. */
 "You’ve selected at least one Debian Package “%@”. We’re here to remind you that it will not work as it was in a jailbroken environment. Please make sure you know what you’re doing." = "You’ve selected at least one Debian Package “%@”. We’re here to remind you that it will not work as it was in a jailbroken environment. Please make sure you know what you’re doing.";
+/* No comment provided by engineer. */
+"Advanced Injection" = "Advanced Injection";
+
+/* No comment provided by engineer. */
+"When enabled, plug-ins default to ProtobufLite. If ProtobufLite3 is present, they default to that instead. Plug-ins that do not need it stay on the main executable." = "When enabled, plug-ins default to ProtobufLite. If ProtobufLite3 is present, they default to that instead. Plug-ins that do not need it stay on the main executable.";
+
+/* No comment provided by engineer. */
+"Preparing plug-ins…" = "Preparing plug-ins…";
+
+/* No comment provided by engineer. */
+"Defaults to ProtobufLite. If ProtobufLite3 is present, that is selected instead. Plug-ins that do not need it stay on the main executable." = "Defaults to ProtobufLite. If ProtobufLite3 is present, that is selected instead. Plug-ins that do not need it stay on the main executable.";
+
+/* No comment provided by engineer. */
+"Start Injection" = "Start Injection";
+
+/* No comment provided by engineer. */
+"Inject Into" = "Inject Into";
+
+/* No comment provided by engineer. */
+"Default Strategy" = "Default Strategy";
+
+/* No comment provided by engineer. */
+"App Bundle" = "App Bundle";
+
+/* No comment provided by engineer. */
+"Unable to locate ProtobufLite." = "Unable to locate ProtobufLite.";
+
+/* No comment provided by engineer. */
+"Unable to locate injection host: %@" = "Unable to locate injection host: %@";
+
+/* No comment provided by engineer. */
+"The selected host “%@” is encrypted and cannot be used." = "The selected host “%@” is encrypted and cannot be used.";

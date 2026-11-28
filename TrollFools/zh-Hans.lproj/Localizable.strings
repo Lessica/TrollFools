@@ -315,3 +315,35 @@
 
 /* No comment provided by engineer. */
 "You’ve selected at least one Debian Package “%@”. We’re here to remind you that it will not work as it was in a jailbroken environment. Please make sure you know what you’re doing." = "你至少选择了一个 Debian 软件包 “%@”。请留意，它通常不会像在越狱环境当中那样工作，甚至完全不起作用。请确保你知道自己在做些什么。";
+/* No comment provided by engineer. */
+"Advanced Injection" = "高级注入";
+
+/* No comment provided by engineer. */
+"When enabled, plug-ins default to ProtobufLite. If ProtobufLite3 is present, they default to that instead. Plug-ins that do not need it stay on the main executable." = "开启后默认注入 ProtobufLite。应用里有 ProtobufLite3 时改为注入它。不需要高级注入的插件仍注入主程序。";
+
+/* No comment provided by engineer. */
+"Preparing plug-ins…" = "正在解压插件…";
+
+/* No comment provided by engineer. */
+"Defaults to ProtobufLite. If ProtobufLite3 is present, that is selected instead. Plug-ins that do not need it stay on the main executable." = "默认是 ProtobufLite。有 ProtobufLite3 时改为选中它。不需要高级注入的插件保持注入主程序。";
+
+/* No comment provided by engineer. */
+"Start Injection" = "开始注入";
+
+/* No comment provided by engineer. */
+"Inject Into" = "注入到";
+
+/* No comment provided by engineer. */
+"Default Strategy" = "默认策略";
+
+/* No comment provided by engineer. */
+"App Bundle" = "应用包";
+
+/* No comment provided by engineer. */
+"Unable to locate ProtobufLite." = "找不到 ProtobufLite。";
+
+/* No comment provided by engineer. */
+"Unable to locate injection host: %@" = "找不到注入宿主：%@";
+
+/* No comment provided by engineer. */
+"The selected host “%@” is encrypted and cannot be used." = "所选宿主 “%@” 已加密，无法注入。";
