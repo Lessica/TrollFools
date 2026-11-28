@@ -21,6 +21,9 @@ final class InjectorV3 {
 
     static let main = try! InjectorV3(Bundle.main.bundleURL)
 
+    /// Names shorter than `ab.dylib` are too small to treat as a framework reference.
+    static let minimumReferenceNeedleUTF8Count = 8
+
     let bundleURL: URL
     let temporaryDirectoryURL: URL
     let isPrivileged: Bool = geteuid() == 0
