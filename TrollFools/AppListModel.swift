@@ -54,8 +54,12 @@ final class AppListModel: ObservableObject {
     @Published var filter = FilterOptions()
     @Published var activeScope: Scope = .all
     @Published var activeScopeApps: OrderedDictionary<String, [App]> = [:]
+    @Published private(set) var favoriteBids: [String] = []
+    @Published private(set) var favoriteApps: [App] = []
 
     @Published var unsupportedCount: Int = 0
+
+    private static let favoriteBidsStorageKey = "FavoriteAppBids"
 
     lazy var isFilzaInstalled: Bool = {
         if let filzaURL {
@@ -74,6 +78,7 @@ final class AppListModel: ObservableObject {
 
     init(selectorURL: URL? = nil) {
         self.selectorURL = selectorURL
+        favoriteBids = UserDefaults.standard.stringArray(forKey: Self.favoriteBidsStorageKey) ?? []
         reload()
 
         Publishers.CombineLatest(
@@ -134,16 +139,36 @@ final class AppListModel: ObservableObject {
             filteredApplications = filteredApplications.filter { $0.isInjected || $0.hasPersistedAssets }
         }
 
+        let scopedApplications: [App]
         switch activeScope {
         case .all:
-            activeScopeApps = Self.groupedAppList(filteredApplications)
+            scopedApplications = filteredApplications
         case .user:
-            activeScopeApps = Self.groupedAppList(filteredApplications.filter { $0.isUser })
+            scopedApplications = filteredApplications.filter { $0.isUser }
         case .troll:
-            activeScopeApps = Self.groupedAppList(filteredApplications.filter { $0.isFromTroll })
+            scopedApplications = filteredApplications.filter { $0.isFromTroll }
         case .system:
-            activeScopeApps = Self.groupedAppList(filteredApplications.filter { $0.isFromApple })
+            scopedApplications = filteredApplications.filter { $0.isFromApple }
         }
+
+        activeScopeApps = Self.groupedAppList(scopedApplications)
+        favoriteApps = favoriteBids.compactMap { bid in
+            scopedApplications.first { $0.bid == bid }
+        }
+    }
+
+    func isFavorite(_ bid: String) -> Bool {
+        favoriteBids.contains(bid)
+    }
+
+    func toggleFavorite(_ bid: String) {
+        if let index = favoriteBids.firstIndex(of: bid) {
+            favoriteBids.remove(at: index)
+        } else {
+            favoriteBids.insert(bid, at: 0)
+        }
+        UserDefaults.standard.set(favoriteBids, forKey: Self.favoriteBidsStorageKey)
+        performFilter()
     }
 
     private static func fetchApplications(_ unsupportedCount: inout Int) -> [App] {
