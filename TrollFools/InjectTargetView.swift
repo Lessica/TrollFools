@@ -56,10 +56,12 @@ struct InjectTargetView: View {
             _isPreparing = State(initialValue: true)
             _didPrepare = State(initialValue: false)
         } else {
+            let preferences = Self.preferences(for: urlList, bid: app.bid, hosts: hosts, showsProHost: hasLite3 || hasLite)
             _pluginURLs = State(initialValue: urlList)
-            _hostPreferences = State(initialValue: Self.preferences(for: urlList, showsProHost: hasLite3 || hasLite))
+            _hostPreferences = State(initialValue: preferences)
             _isPreparing = State(initialValue: false)
             _didPrepare = State(initialValue: true)
+            _isInjecting = State(initialValue: Self.shouldSkipPrompt(urls: urlList, bid: app.bid))
         }
     }
 
@@ -101,6 +103,7 @@ struct InjectTargetView: View {
 
             Section {
                 Button {
+                    InjectorV3.saveSmartHostPreferences(hostPreferences, bid: app.bid)
                     isInjecting = true
                 } label: {
                     Text(NSLocalizedString("Start Injection", comment: ""))
@@ -213,19 +216,69 @@ struct InjectTargetView: View {
 
     private func applyResolvedURLs(_ urls: [URL]) {
         pluginURLs = urls
-        hostPreferences = Self.preferences(for: urls, showsProHost: showsProHost)
+        hostPreferences = Self.preferences(
+            for: urls,
+            bid: app.bid,
+            hosts: dependencyHosts,
+            showsProHost: showsProHost
+        )
+        if Self.shouldSkipPrompt(urls: urls, bid: app.bid) {
+            isInjecting = true
+        }
         isPreparing = false
+    }
+
+    private static func shouldSkipPrompt(urls: [URL], bid: String) -> Bool {
+        guard InjectorV3.smartInjectionEnabled(for: bid) else {
+            return false
+        }
+        let selectable = urls.filter(allowsHostSelection)
+        guard !selectable.isEmpty else {
+            return false
+        }
+        let memory = InjectorV3.smartHostPreferences(bid: bid)
+        return selectable.allSatisfy { memory[$0.lastPathComponent] != nil }
     }
 
     private static func preferences(
         for urls: [URL],
+        bid: String,
+        hosts: [String],
         showsProHost: Bool
     ) -> [String: InjectorV3.HostPreference] {
+        let memory = InjectorV3.smartHostPreferences(bid: bid)
         var initial = [String: InjectorV3.HostPreference]()
         for url in urls where allowsHostSelection(url) {
-            initial[url.lastPathComponent] = showsProHost ? .liteFamily : .standard
+            let name = url.lastPathComponent
+            if let stored = memory[name] {
+                initial[name] = normalize(stored, hosts: hosts, showsProHost: showsProHost)
+            } else {
+                initial[name] = showsProHost ? .liteFamily : .standard
+            }
         }
         return initial
+    }
+
+    private static func normalize(
+        _ preference: InjectorV3.HostPreference,
+        hosts: [String],
+        showsProHost: Bool
+    ) -> InjectorV3.HostPreference {
+        let pro: InjectorV3.HostPreference = showsProHost ? .liteFamily : .standard
+        switch preference {
+        case .liteFamily:
+            return pro
+        case .named(let host) where host == "ProtobufLite.framework":
+            return pro
+        case .named(let host) where host == "ProtobufLite3.framework":
+            return hosts.contains(host) ? .named(host) : pro
+        case .named(let host) where !hosts.contains(host):
+            return pro
+        case .standard:
+            return .standard
+        case let other:
+            return other
+        }
     }
 
     private static func allowsHostSelection(_ url: URL) -> Bool {

@@ -347,3 +347,9 @@
 
 /* No comment provided by engineer. */
 "The selected host “%@” is encrypted and cannot be used." = "The selected host “%@” is encrypted and cannot be used.";
+
+/* No comment provided by engineer. */
+"Smart Mode" = "Smart Mode";
+
+/* No comment provided by engineer. */
+"When enabled, plug-ins default to ProtobufLite. A plug-in can stay on the main executable or another dependency instead. A package with more than one plug-in is unpacked so each one can be chosen. With Smart Mode on, turning a plug-in back on uses that same host." = "When enabled, plug-ins default to ProtobufLite. A plug-in can stay on the main executable or another dependency instead. A package with more than one plug-in is unpacked so each one can be chosen. With Smart Mode on, turning a plug-in back on uses that same host.";

@@ -347,3 +347,9 @@
 
 /* No comment provided by engineer. */
 "The selected host “%@” is encrypted and cannot be used." = "所选宿主 “%@” 已加密，无法注入。";
+
+/* No comment provided by engineer. */
+"Smart Mode" = "智能模式";
+
+/* No comment provided by engineer. */
+"When enabled, plug-ins default to ProtobufLite. A plug-in can stay on the main executable or another dependency instead. A package with more than one plug-in is unpacked so each one can be chosen. With Smart Mode on, turning a plug-in back on uses that same host." = "开启后默认注入 ProtobufLite。也可以留在主程序或其他依赖。安装包里有多个插件时会先解开，再逐个选择。开启智能模式后，下次重新启用沿用这次的位置。";

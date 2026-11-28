@@ -347,3 +347,9 @@
 
 /* No comment provided by engineer. */
 "The selected host “%@” is encrypted and cannot be used." = "Host đã chọn “%@” bị mã hóa và không thể dùng.";
+
+/* No comment provided by engineer. */
+"Smart Mode" = "Chế độ thông minh";
+
+/* No comment provided by engineer. */
+"When enabled, plug-ins default to ProtobufLite. A plug-in can stay on the main executable or another dependency instead. A package with more than one plug-in is unpacked so each one can be chosen. With Smart Mode on, turning a plug-in back on uses that same host." = "Bật thì plug-in mặc định tiêm vào ProtobufLite. Có thể để ở tệp chính hoặc một dependency khác. Gói có nhiều plug-in sẽ được giải nén để chọn từng cái. Bật chế độ thông minh thì lần bật lại dùng đúng chỗ đã chọn.";

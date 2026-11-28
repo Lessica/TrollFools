@@ -411,7 +411,11 @@ struct EjectListView: View {
             if plugIn.isEnabled {
                 try injector.eject(plugInURLsToProcess, shouldDesist: false)
             } else {
-                try injector.inject(plugInURLsToProcess, shouldPersist: false)
+                if InjectorV3.smartInjectionEnabled(for: ejectList.app.bid) {
+                    try injector.injectUsingStoredHosts(plugInURLsToProcess, shouldPersist: false)
+                } else {
+                    try injector.inject(plugInURLsToProcess, shouldPersist: false)
+                }
             }
 
             ejectList.app.reload()
@@ -482,7 +486,11 @@ struct EjectListView: View {
                 }
 
                 do {
-                    try injector.inject(disabledPlugInURLs, shouldPersist: false)
+                    if InjectorV3.smartInjectionEnabled(for: ejectList.app.bid) {
+                        try injector.injectUsingStoredHosts(disabledPlugInURLs, shouldPersist: false)
+                    } else {
+                        try injector.inject(disabledPlugInURLs, shouldPersist: false)
+                    }
                 } catch {
                     DispatchQueue.main.async {
                         DDLogError("\(error)", ddlog: InjectorV3.main.logger)
