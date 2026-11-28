@@ -115,7 +115,7 @@ struct OptionView: View {
                 if let result = importerResult {
                     switch result {
                     case let .success(urls):
-                        InjectView(app, urlList: urls
+                        InjectEntryView(app, urlList: urls
                             .sorted(by: { $0.lastPathComponent < $1.lastPathComponent }))
                     case let .failure(error):
                         FailureView(

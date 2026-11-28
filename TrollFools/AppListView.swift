@@ -365,7 +365,7 @@ struct AppListView: View {
             ForEach(appList.activeScopeApps[sectionKey] ?? [], id: \.bid) { app in
                 NavigationLink {
                     if appList.isSelectorMode, let selectorURL = appList.selectorURL {
-                        InjectView(app, urlList: [selectorURL])
+                        InjectEntryView(app, urlList: [selectorURL])
                     } else {
                         OptionView(app)
                     }

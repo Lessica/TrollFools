@@ -26,6 +26,9 @@ struct CmdInject: ParsableCommand {
     @Flag(name: [.customLong("weak")], help: "Use weak reference.")
     var weakReference: Bool = false
 
+    @Option(name: [.customLong("host")], help: "Injection host: lite (ProtobufLite3.framework when present, otherwise ProtobufLite.framework), or a Frameworks name. Default uses the normal strategy.")
+    var host: String?
+
     func run() throws {
         guard let app = LSApplicationProxy(forIdentifier: bundleIdentifier),
               let appID = app.applicationIdentifier(),
@@ -52,6 +55,15 @@ struct CmdInject: ParsableCommand {
         }
         injector.useWeakReference = weakReference
         injector.injectStrategy = fastInjection ? .fast : .lexicographic
-        try injector.inject(pluginURLs, shouldPersist: false)
+
+        var hostPreferences = [String: InjectorV3.HostPreference]()
+        if let host, !host.isEmpty {
+            let preference: InjectorV3.HostPreference = (host.lowercased() == "lite") ? .liteFamily : .named(host)
+            for url in pluginURLs {
+                hostPreferences[url.lastPathComponent] = preference
+            }
+        }
+
+        try injector.inject(pluginURLs, shouldPersist: false, hostPreferences: hostPreferences)
     }
 }

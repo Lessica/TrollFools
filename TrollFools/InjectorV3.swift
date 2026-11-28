@@ -36,6 +36,50 @@ final class InjectorV3 {
     var preferMainExecutable: Bool = false
     var useFrameworkEnumerationFallback: Bool = true
     var injectStrategy: Strategy = .lexicographic
+
+    static func advancedInjectionStorageKey(for bid: String) -> String {
+        "AdvancedInjection-\(bid)"
+    }
+
+    static func advancedInjectionEnabled(for bid: String) -> Bool {
+        UserDefaults.standard.bool(forKey: advancedInjectionStorageKey(for: bid))
+    }
+
+    static func smartInjectionStorageKey(for bid: String) -> String {
+        "SmartInjection-\(bid)"
+    }
+
+    static func smartInjectionEnabled(for bid: String) -> Bool {
+        let key = smartInjectionStorageKey(for: bid)
+        if UserDefaults.standard.object(forKey: key) == nil {
+            return true
+        }
+        return UserDefaults.standard.bool(forKey: key)
+    }
+
+    static func smartHostStorageKey(for bid: String) -> String {
+        "SmartInjectHosts-\(bid)"
+    }
+
+    static func smartHostPreferences(bid: String) -> [String: HostPreference] {
+        guard let payload = UserDefaults.standard.dictionary(forKey: smartHostStorageKey(for: bid)) as? [String: String] else {
+            return [:]
+        }
+        return Dictionary(uniqueKeysWithValues: payload.map { ($0.key, HostPreference(storageValue: $0.value)) })
+    }
+
+    static func saveSmartHostPreferences(_ preferences: [String: HostPreference], bid: String) {
+        guard !preferences.isEmpty else {
+            return
+        }
+        var merged = smartHostPreferences(bid: bid)
+        for (name, preference) in preferences {
+            merged[name] = preference
+        }
+        let payload = Dictionary(uniqueKeysWithValues: merged.map { ($0.key, $0.value.storageValue) })
+        UserDefaults.standard.set(payload, forKey: smartHostStorageKey(for: bid))
+    }
+
     var didUseMachOEnumerationFallback: Bool = false
 
     let logger: DDLog

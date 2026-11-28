@@ -315,3 +315,41 @@
 
 /* No comment provided by engineer. */
 "You’ve selected at least one Debian Package “%@”. We’re here to remind you that it will not work as it was in a jailbroken environment. Please make sure you know what you’re doing." = "Bạn đã chọn ít nhất một Gói Debian “%@”. Chúng tôi xin nhắc bạn rằng gói này sẽ không hoạt động như khi sử dụng trong môi trường đã bẻ khóa. Vui lòng đảm bảo bạn biết rõ mình đang làm gì.";
+/* No comment provided by engineer. */
+"Advanced Injection" = "Tiêm nâng cao";
+
+/* No comment provided by engineer. */
+"When enabled, plug-ins default to ProtobufLite. A plug-in can stay on the main executable or another dependency instead. A package with more than one plug-in is unpacked so each one can be chosen." = "Bật thì plug-in mặc định tiêm vào ProtobufLite. Có thể để ở tệp chính hoặc một dependency khác. Gói có nhiều plug-in sẽ được giải nén để chọn từng cái.";
+
+/* No comment provided by engineer. */
+"Preparing plug-ins…" = "Đang giải nén plug-in…";
+
+/* No comment provided by engineer. */
+"Defaults to ProtobufLite. A plug-in can stay on the main executable or another dependency instead." = "Mặc định là ProtobufLite. Có thể để ở tệp chính hoặc một dependency khác.";
+
+/* No comment provided by engineer. */
+"Start Injection" = "Bắt đầu tiêm";
+
+/* No comment provided by engineer. */
+"Inject Into" = "Tiêm vào";
+
+/* No comment provided by engineer. */
+"Default Strategy" = "Chiến lược mặc định";
+
+/* No comment provided by engineer. */
+"App Bundle" = "Gói ứng dụng";
+
+/* No comment provided by engineer. */
+"Unable to locate ProtobufLite." = "Không tìm thấy ProtobufLite.";
+
+/* No comment provided by engineer. */
+"Unable to locate injection host: %@" = "Không tìm thấy host tiêm: %@";
+
+/* No comment provided by engineer. */
+"The selected host “%@” is encrypted and cannot be used." = "Host đã chọn “%@” bị mã hóa và không thể dùng.";
+
+/* No comment provided by engineer. */
+"Smart Mode" = "Chế độ thông minh";
+
+/* No comment provided by engineer. */
+"When enabled, plug-ins default to ProtobufLite. A plug-in can stay on the main executable or another dependency instead. A package with more than one plug-in is unpacked so each one can be chosen. With Smart Mode on, turning a plug-in back on uses that same host." = "Bật thì plug-in mặc định tiêm vào ProtobufLite. Có thể để ở tệp chính hoặc một dependency khác. Gói có nhiều plug-in sẽ được giải nén để chọn từng cái. Bật chế độ thông minh thì lần bật lại dùng đúng chỗ đã chọn.";

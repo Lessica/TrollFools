@@ -315,3 +315,41 @@
 
 /* No comment provided by engineer. */
 "You’ve selected at least one Debian Package “%@”. We’re here to remind you that it will not work as it was in a jailbroken environment. Please make sure you know what you’re doing." = "You’ve selected at least one Debian Package “%@”. We’re here to remind you that it will not work as it was in a jailbroken environment. Please make sure you know what you’re doing.";
+/* No comment provided by engineer. */
+"Advanced Injection" = "Advanced Injection";
+
+/* No comment provided by engineer. */
+"When enabled, plug-ins default to ProtobufLite. A plug-in can stay on the main executable or another dependency instead. A package with more than one plug-in is unpacked so each one can be chosen." = "When enabled, plug-ins default to ProtobufLite. A plug-in can stay on the main executable or another dependency instead. A package with more than one plug-in is unpacked so each one can be chosen.";
+
+/* No comment provided by engineer. */
+"Preparing plug-ins…" = "Preparing plug-ins…";
+
+/* No comment provided by engineer. */
+"Defaults to ProtobufLite. A plug-in can stay on the main executable or another dependency instead." = "Defaults to ProtobufLite. A plug-in can stay on the main executable or another dependency instead.";
+
+/* No comment provided by engineer. */
+"Start Injection" = "Start Injection";
+
+/* No comment provided by engineer. */
+"Inject Into" = "Inject Into";
+
+/* No comment provided by engineer. */
+"Default Strategy" = "Default Strategy";
+
+/* No comment provided by engineer. */
+"App Bundle" = "App Bundle";
+
+/* No comment provided by engineer. */
+"Unable to locate ProtobufLite." = "Unable to locate ProtobufLite.";
+
+/* No comment provided by engineer. */
+"Unable to locate injection host: %@" = "Unable to locate injection host: %@";
+
+/* No comment provided by engineer. */
+"The selected host “%@” is encrypted and cannot be used." = "The selected host “%@” is encrypted and cannot be used.";
+
+/* No comment provided by engineer. */
+"Smart Mode" = "Smart Mode";
+
+/* No comment provided by engineer. */
+"When enabled, plug-ins default to ProtobufLite. A plug-in can stay on the main executable or another dependency instead. A package with more than one plug-in is unpacked so each one can be chosen. With Smart Mode on, turning a plug-in back on uses that same host." = "When enabled, plug-ins default to ProtobufLite. A plug-in can stay on the main executable or another dependency instead. A package with more than one plug-in is unpacked so each one can be chosen. With Smart Mode on, turning a plug-in back on uses that same host.";
