@@ -319,13 +319,13 @@
 "Advanced Injection" = "Advanced Injection";
 
 /* No comment provided by engineer. */
-"When enabled, plug-ins default to ProtobufLite. If ProtobufLite3 is present, they default to that instead. Plug-ins that do not need it stay on the main executable." = "When enabled, plug-ins default to ProtobufLite. If ProtobufLite3 is present, they default to that instead. Plug-ins that do not need it stay on the main executable.";
+"When enabled, plug-ins default to ProtobufLite. A plug-in can stay on the main executable or another dependency instead. A package with more than one plug-in is unpacked so each one can be chosen." = "When enabled, plug-ins default to ProtobufLite. A plug-in can stay on the main executable or another dependency instead. A package with more than one plug-in is unpacked so each one can be chosen.";
 
 /* No comment provided by engineer. */
 "Preparing plug-ins…" = "Preparing plug-ins…";
 
 /* No comment provided by engineer. */
-"Defaults to ProtobufLite. If ProtobufLite3 is present, that is selected instead. Plug-ins that do not need it stay on the main executable." = "Defaults to ProtobufLite. If ProtobufLite3 is present, that is selected instead. Plug-ins that do not need it stay on the main executable.";
+"Defaults to ProtobufLite. A plug-in can stay on the main executable or another dependency instead." = "Defaults to ProtobufLite. A plug-in can stay on the main executable or another dependency instead.";
 
 /* No comment provided by engineer. */
 "Start Injection" = "Start Injection";

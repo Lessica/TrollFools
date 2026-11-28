@@ -37,7 +37,6 @@ struct InjectTargetView: View {
     @State private var isInjecting = false
 
     private let dependencyHosts: [String]
-    private let showsProtobufLite3: Bool
     private let showsProHost: Bool
 
     init(_ app: App, urlList: [URL]) {
@@ -47,8 +46,7 @@ struct InjectTargetView: View {
         dependencyHosts = hosts
         let hasLite3 = hosts.contains("ProtobufLite3.framework")
         let hasLite = hosts.contains("ProtobufLite.framework")
-        showsProtobufLite3 = hasLite3
-        showsProHost = hasLite3 || hasLite
+        showsProHost = hasLite || hasLite3
 
         let needsExpansion = urlList.contains { url in
             let ext = url.pathExtension.lowercased()
@@ -98,7 +96,7 @@ struct InjectTargetView: View {
             } header: {
                 Text(NSLocalizedString("Plug-Ins", comment: ""))
             } footer: {
-                Text(NSLocalizedString("Defaults to ProtobufLite. If ProtobufLite3 is present, that is selected instead. Plug-ins that do not need it stay on the main executable.", comment: ""))
+                Text(NSLocalizedString("Defaults to ProtobufLite. A plug-in can stay on the main executable or another dependency instead.", comment: ""))
             }
 
             Section {
@@ -152,13 +150,16 @@ struct InjectTargetView: View {
     }
 
     private var proOptionTitle: String {
-        showsProtobufLite3 ? "ProtobufLite3" : "ProtobufLite"
+        dependencyHosts.contains("ProtobufLite.framework") ? "ProtobufLite" : "ProtobufLite3"
     }
 
+    /// The default lite framework is its own row. The other one, including
+    /// ProtobufLite3 when ProtobufLite is present, stays in the dependency list.
     private var namedHosts: [String] {
-        dependencyHosts.filter { host in
-            host != "ProtobufLite.framework" && host != "ProtobufLite3.framework"
-        }
+        let dedicated = dependencyHosts.contains("ProtobufLite.framework")
+            ? "ProtobufLite.framework"
+            : "ProtobufLite3.framework"
+        return dependencyHosts.filter { $0 != dedicated }
     }
 
     private func preferenceBinding(for name: String) -> Binding<String> {

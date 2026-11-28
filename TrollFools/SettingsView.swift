@@ -33,7 +33,7 @@ struct SettingsView: View {
                 Section {
                     Toggle(NSLocalizedString("Advanced Injection", comment: ""), isOn: $useAdvancedInjection)
                 } footer: {
-                    paddedHeaderFooterText(NSLocalizedString("When enabled, plug-ins default to ProtobufLite. If ProtobufLite3 is present, they default to that instead. Plug-ins that do not need it stay on the main executable.", comment: ""))
+                    paddedHeaderFooterText(NSLocalizedString("When enabled, plug-ins default to ProtobufLite. A plug-in can stay on the main executable or another dependency instead. A package with more than one plug-in is unpacked so each one can be chosen.", comment: ""))
                 }
 
                 Section {

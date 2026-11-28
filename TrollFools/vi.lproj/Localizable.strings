@@ -319,13 +319,13 @@
 "Advanced Injection" = "Tiêm nâng cao";
 
 /* No comment provided by engineer. */
-"When enabled, plug-ins default to ProtobufLite. If ProtobufLite3 is present, they default to that instead. Plug-ins that do not need it stay on the main executable." = "Bật thì plug-in mặc định tiêm vào ProtobufLite. Có ProtobufLite3 thì tiêm vào đó. Plug-in không cần nâng cao vẫn tiêm vào tệp chính.";
+"When enabled, plug-ins default to ProtobufLite. A plug-in can stay on the main executable or another dependency instead. A package with more than one plug-in is unpacked so each one can be chosen." = "Bật thì plug-in mặc định tiêm vào ProtobufLite. Có thể để ở tệp chính hoặc một dependency khác. Gói có nhiều plug-in sẽ được giải nén để chọn từng cái.";
 
 /* No comment provided by engineer. */
 "Preparing plug-ins…" = "Đang giải nén plug-in…";
 
 /* No comment provided by engineer. */
-"Defaults to ProtobufLite. If ProtobufLite3 is present, that is selected instead. Plug-ins that do not need it stay on the main executable." = "Mặc định là ProtobufLite. Có ProtobufLite3 thì chọn nó. Plug-in không cần nâng cao vẫn tiêm vào tệp chính.";
+"Defaults to ProtobufLite. A plug-in can stay on the main executable or another dependency instead." = "Mặc định là ProtobufLite. Có thể để ở tệp chính hoặc một dependency khác.";
 
 /* No comment provided by engineer. */
 "Start Injection" = "Bắt đầu tiêm";

@@ -319,13 +319,13 @@
 "Advanced Injection" = "Iniezione avanzata";
 
 /* No comment provided by engineer. */
-"When enabled, plug-ins default to ProtobufLite. If ProtobufLite3 is present, they default to that instead. Plug-ins that do not need it stay on the main executable." = "Se attivo, i plug-in usano ProtobufLite per impostazione predefinita. Se c’è ProtobufLite3, usano quello. I plug-in che non ne hanno bisogno restano sull’eseguibile principale.";
+"When enabled, plug-ins default to ProtobufLite. A plug-in can stay on the main executable or another dependency instead. A package with more than one plug-in is unpacked so each one can be chosen." = "Se attivo, i plug-in usano ProtobufLite per impostazione predefinita. Si possono lasciare sull’eseguibile principale o su un’altra dipendenza. Un pacchetto con più plug-in viene estratto e ognuno si sceglie a parte.";
 
 /* No comment provided by engineer. */
 "Preparing plug-ins…" = "Preparazione dei plug-in…";
 
 /* No comment provided by engineer. */
-"Defaults to ProtobufLite. If ProtobufLite3 is present, that is selected instead. Plug-ins that do not need it stay on the main executable." = "Predefinito: ProtobufLite. Se c’è ProtobufLite3, viene selezionato quello. I plug-in che non ne hanno bisogno restano sull’eseguibile principale.";
+"Defaults to ProtobufLite. A plug-in can stay on the main executable or another dependency instead." = "Predefinito: ProtobufLite. Si può lasciare sull’eseguibile principale o su un’altra dipendenza.";
 
 /* No comment provided by engineer. */
 "Start Injection" = "Avvia iniezione";

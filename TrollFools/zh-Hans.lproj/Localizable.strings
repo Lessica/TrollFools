@@ -319,13 +319,13 @@
 "Advanced Injection" = "高级注入";
 
 /* No comment provided by engineer. */
-"When enabled, plug-ins default to ProtobufLite. If ProtobufLite3 is present, they default to that instead. Plug-ins that do not need it stay on the main executable." = "开启后默认注入 ProtobufLite。应用里有 ProtobufLite3 时改为注入它。不需要高级注入的插件仍注入主程序。";
+"When enabled, plug-ins default to ProtobufLite. A plug-in can stay on the main executable or another dependency instead. A package with more than one plug-in is unpacked so each one can be chosen." = "开启后默认注入 ProtobufLite。也可以留在主程序或其他依赖。安装包里有多个插件时会先解开，再逐个选择。";
 
 /* No comment provided by engineer. */
 "Preparing plug-ins…" = "正在解压插件…";
 
 /* No comment provided by engineer. */
-"Defaults to ProtobufLite. If ProtobufLite3 is present, that is selected instead. Plug-ins that do not need it stay on the main executable." = "默认是 ProtobufLite。有 ProtobufLite3 时改为选中它。不需要高级注入的插件保持注入主程序。";
+"Defaults to ProtobufLite. A plug-in can stay on the main executable or another dependency instead." = "默认是 ProtobufLite。也可以留在主程序或其他依赖。";
 
 /* No comment provided by engineer. */
 "Start Injection" = "开始注入";

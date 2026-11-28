@@ -77,9 +77,12 @@ extension InjectorV3 {
         }
     }
 
-    /// Same order as `locateLiteFamilyHost`: ProtobufLite3 when present, otherwise ProtobufLite.
+    /// Same order as `locateLiteFamilyHost`: ProtobufLite when present, otherwise ProtobufLite3.
     static func liteFamilyDisplayName(in bundleURL: URL) -> String {
         let names = Set(availableDependencyHostNames(in: bundleURL))
+        if names.contains("ProtobufLite.framework") {
+            return "ProtobufLite"
+        }
         if names.contains("ProtobufLite3.framework") {
             return "ProtobufLite3"
         }
@@ -372,13 +375,13 @@ extension InjectorV3 {
     }
 
     func locateLiteFamilyHost() throws -> URL {
-        if let host = locateFrameworkMainHost(named: "ProtobufLite3") {
-            DDLogInfo("Lite-family host resolved to ProtobufLite3: \(host.path)", ddlog: logger)
+        if let host = locateFrameworkMainHost(named: "ProtobufLite") {
+            DDLogInfo("Lite-family host resolved to ProtobufLite: \(host.path)", ddlog: logger)
             return host
         }
 
-        if let host = locateFrameworkMainHost(named: "ProtobufLite") {
-            DDLogInfo("Lite-family host resolved to ProtobufLite: \(host.path)", ddlog: logger)
+        if let host = locateFrameworkMainHost(named: "ProtobufLite3") {
+            DDLogInfo("Lite-family host resolved to ProtobufLite3: \(host.path)", ddlog: logger)
             return host
         }
 
@@ -484,7 +487,7 @@ extension InjectorV3 {
                 return nil
             }
 
-        let priority = ["ProtobufLite3.framework", "ProtobufLite2.framework", "ProtobufLite.framework"]
+        let priority = ["ProtobufLite.framework", "ProtobufLite2.framework", "ProtobufLite3.framework"]
         return names.sorted { lhs, rhs in
             let lhsRank = priority.firstIndex(of: lhs) ?? priority.count
             let rhsRank = priority.firstIndex(of: rhs) ?? priority.count
